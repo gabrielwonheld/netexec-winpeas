@@ -74,7 +74,22 @@ terminal shows a triage:
 - **HIGHLIGHTS** — high-signal privesc phrases without `[!]`
 - **SUMMARY** — the remaining red, per section, capped (`MAXPERSEC`)
 
-<!-- Add a screenshot of a real run here, e.g. ![winpeas run](docs/screenshot.png) -->
+## Example run
+
+### WinRM — admin (`Administrator`)
+
+Full flow over WinRM as a domain admin on the DC: delivery → background run →
+download → triage. 32 actionable ALERTs, including GPO abuse vectors,
+`SeEnableDelegationPrivilege`, and HKLM keys writable by standard users.
+
+![winpeas over WinRM as admin](docs/winpeas-winrm-admin.png)
+
+### WinRM — non-admin (Remote Management Users)
+
+Same flow in the user's own context, as a non-admin member of *Remote Management
+Users* (`ana.souza`). 30 actionable ALERTs.
+
+![winpeas over WinRM as a non-admin user](docs/winpeas-winrm-nonadmin.png)
 
 ## Tests
 
