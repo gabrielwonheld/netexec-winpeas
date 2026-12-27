@@ -2,7 +2,7 @@
 Unit tests for the winpeas NetExec module — parser/triage logic only.
 
 Delivery (SMB/WinRM) touches the network and a live target, so it isn't covered
-here; the risk lives in _parse_findings / _segments / _title and the
+here; the risk lives in parse_findings / segments / title and the
 ADMINONLY / SUPPRESS / cap filters, which these tests exercise against synthetic
 winPEAS-style ANSI output.
 
@@ -118,15 +118,15 @@ def test_options_booleans_parse_loosely():
 # ------------------------------------------------------------------ _segments
 def test_segments_splits_color_runs_in_order():
     m = make_module()
-    segs = m._segments("\x1b[1;31mred\x1b[0m plain \x1b[1;32mgreen")
+    segs = m.segments("\x1b[1;31mred\x1b[0m plain \x1b[1;32mgreen")
     assert segs == [("1;31", "red"), ("0", " plain "), ("1;32", "green")]
 
 
 # ------------------------------------------------------------------ _title
 def test_title_strips_box_and_ttp():
     m = make_module()
-    assert m._title("════╣ Basic System Information") == "Basic System Information"
-    assert m._title("══╣ Checking AlwaysInstallElevated (T1548.002)") == "Checking AlwaysInstallElevated"
+    assert m.title("════╣ Basic System Information") == "Basic System Information"
+    assert m.title("══╣ Checking AlwaysInstallElevated (T1548.002)") == "Checking AlwaysInstallElevated"
 
 
 # ------------------------------------------------------------------ tiers
@@ -154,7 +154,7 @@ RAW_TIERS = "\n".join([
 def test_parse_tiers_classifies_correctly():
     m = make_module()
     ctx = FakeContext()
-    m._parse_findings(ctx, RAW_TIERS)
+    m.parse_findings(ctx, RAW_TIERS)
 
     success = ctx.log.joined("success")
     highlight = ctx.log.joined("highlight")
@@ -189,14 +189,14 @@ def test_parse_tiers_classifies_correctly():
 def test_suppress_can_be_disabled():
     m = make_module(SUPPRESS="")
     ctx = FakeContext()
-    m._parse_findings(ctx, RAW_TIERS)
+    m.parse_findings(ctx, RAW_TIERS)
     assert "0.0.0.0:445" in ctx.log.joined("highlight")
 
 
 def test_adminonly_false_keeps_admin_acls():
     m = make_module(ADMINONLY="false")
     ctx = FakeContext()
-    m._parse_findings(ctx, RAW_TIERS)
+    m.parse_findings(ctx, RAW_TIERS)
     assert "Administrators [AllowFullControl]" in ctx.log.joined("highlight")
 
 
@@ -205,7 +205,7 @@ def test_cap_limits_lines_per_section():
     lines = ["════╣ Big Section"] + [R(f"  red finding number {i}") for i in range(5)]
     m = make_module(MAXPERSEC="3", SUPPRESS="")
     ctx = FakeContext()
-    m._parse_findings(ctx, "\n".join(lines))
+    m.parse_findings(ctx, "\n".join(lines))
     display = ctx.log.joined("display")
     highlight = ctx.log.joined("highlight")
     # only 3 shown, overflow note for the remaining 2
@@ -217,7 +217,7 @@ def test_duplicate_lines_are_counted():
     lines = ["════╣ Dup Section", R("  same red line"), R("  same red line")]
     m = make_module(SUPPRESS="")
     ctx = FakeContext()
-    m._parse_findings(ctx, "\n".join(lines))
+    m.parse_findings(ctx, "\n".join(lines))
     assert "(x2)" in ctx.log.joined("highlight")
 
 
@@ -229,7 +229,7 @@ def test_no_red_findings_message():
     ])
     m = make_module()
     ctx = FakeContext()
-    m._parse_findings(ctx, raw)
+    m.parse_findings(ctx, raw)
     assert "No red findings" in ctx.log.joined("display")
 
 
